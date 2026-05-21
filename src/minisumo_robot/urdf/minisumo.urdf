@@ -1,0 +1,173 @@
+<?xml version="1.0"?>
+<robot name="minisumo">
+
+  <!-- ================================= -->
+  <!-- BASE SÓLIDA TIPO BLOQUE/CUÑA      -->
+  <!-- ================================= -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 -0.015"/>
+      <mass value="0.4"/>
+      <!-- Inercia recalculada para el nuevo bloque de 0.10 x 0.06 x 0.05 -->
+      <inertia 
+        ixx="0.00020" 
+        ixy="0.0" 
+        ixz="0.0" 
+        iyy="0.00041" 
+        iyz="0.0" 
+        izz="0.00045"/>
+    </inertial>
+    
+    <visual>
+      <!-- Desplazamos el bloque hacia abajo para que roce el piso -->
+      <origin xyz="0 0 -0.015"/>
+      <geometry>
+        <!-- Ahora es un bloque grueso de 5 cm de alto -->
+        <box size="0.10 0.06 0.05"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    
+    <collision>
+      <origin xyz="0 0 -0.015"/>
+      <geometry>
+        <box size="0.10 0.06 0.05"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- TEFLÓN VIRTUAL: Fricción 0 para que el chasis resbale en Gazebo -->
+  <gazebo reference="base_link">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+
+  <!-- ================================= -->
+  <!-- CASTER WHEEL INVISIBLE            -->
+  <!-- (Previene que el robot cabecee)   -->
+  <!-- ================================= -->
+  <link name="caster_wheel">
+    <visual>
+      <geometry><sphere radius="0.005"/></geometry>
+      <material name="black"><color rgba="0 0 0 0"/></material>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.005"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_wheel"/>
+    <!-- Posicionado bien al frente (X=0.045) y 1 milímetro más abajo que las ruedas para deslizar -->
+    <origin xyz="0.045 0 -0.041"/> 
+  </joint>
+
+  <gazebo reference="caster_wheel">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+
+  <!-- ================================= -->
+  <!-- LEFT WHEEL                        -->
+  <!-- ================================= -->
+  <link name="left_wheel">
+    <inertial>
+      <mass value="0.04"/>
+      <inertia ixx="1.03e-5" ixy="0" ixz="0" iyy="1.03e-5" iyz="0" izz="1.8e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.03" length="0.02"/></geometry>
+      <material name="blue"><color rgba="0 0 1 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.03" length="0.02"/></geometry>
+    </collision>
+  </link>
+
+  <!-- ================================= -->
+  <!-- RIGHT WHEEL                       -->
+  <!-- ================================= -->
+  <link name="right_wheel">
+    <inertial>
+      <mass value="0.04"/>
+      <inertia ixx="1.03e-5" ixy="0" ixz="0" iyy="1.03e-5" iyz="0" izz="1.8e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.03" length="0.02"/></geometry>
+      <material name="red"><color rgba="1 0 0 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.03" length="0.02"/></geometry>
+    </collision>
+  </link>
+
+  <!-- ================================= -->
+  <!-- JOINTS (RUEDAS ATRÁS)             -->
+  <!-- ================================= -->
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <!-- X=-0.025 mueve las llantas hacia la parte trasera del robot -->
+    <origin xyz="-0.025 0.04 -0.01"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="-0.025 -0.04 -0.01"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- ================================= -->
+  <!-- GAZEBO PHYSICS                    -->
+  <!-- ================================= -->
+  <gazebo reference="left_wheel">
+    <mu1>2.5</mu1>
+    <mu2>2.5</mu2>
+    <kp>1000000.0</kp>
+    <kd>100.0</kd>
+    <minDepth>0.001</minDepth>
+  </gazebo>
+
+  <gazebo reference="right_wheel">
+    <mu1>2.5</mu1>
+    <mu2>2.5</mu2>
+    <kp>1000000.0</kp>
+    <kd>100.0</kd>
+    <minDepth>0.001</minDepth>
+  </gazebo>
+
+  <!-- ================================= -->
+  <!-- DIFF DRIVE PLUGIN                 -->
+  <!-- ================================= -->
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros><namespace>/</namespace></ros>
+      <update_rate>100</update_rate>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.08</wheel_separation>
+      <wheel_diameter>0.06</wheel_diameter>
+      <max_wheel_torque>5</max_wheel_torque>
+      <max_wheel_acceleration>10</max_wheel_acceleration>
+      <command_topic>cmd_vel</command_topic>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+    </plugin>
+  </gazebo>
+
+</robot>
