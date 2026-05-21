@@ -43,6 +43,7 @@ minisumo_ws/
         │   └── diff_drive.yaml         # Configuración del controlador diferencial
         └── worlds/
             └── dohyo.world             # Archivo de entorno del anillo de sumo
+``
 
 
 ## Instalación y Ejecución
@@ -57,6 +58,7 @@ Requisitos Previos
 
 Instrucciones de Despliegue
 Terminal1:
+```bash
 # Navegar a la raíz del espacio de trabajo
 cd ~/minisumo_ws
 
@@ -68,7 +70,7 @@ source install/setup.bash
 
 # Lanzar el Gazebo y el robot minisumo
 ros2 launch minisumo_robot sim.launch.py
-
+``
 
 Terminal2:
 # Cargar el entorno general de ROS 2
